@@ -149,7 +149,23 @@ window.NEO_ATTRIBUTION=(()=>{
   let sid=sessionStorage.getItem('neo_sid_v1');if(!sid||!/^[a-z0-9]{8,24}$/.test(sid)){sid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('neo_sid_v1',sid)}out.sid=sid;}catch(e){}
  return Object.freeze(out);
 })();
-window.NEO_ATTRIBUTION_MARKER=()=>'САБАК';
+window.NEO_ATTRIBUTION_MARKER=(()=>{
+ const query=new URLSearchParams(location.search);
+ const incoming=(query.get('creative')||'').toUpperCase();
+ const ad=window.NEO_ATTRIBUTION.ad_id||'';
+ let creative=/^V\d{2}$/.test(incoming)?incoming:'';
+ try{
+  const key='neo_vsl_creative';
+  if(creative)sessionStorage.setItem(key,JSON.stringify({ad,creative}));
+  else if(query.has('creative'))sessionStorage.removeItem(key);
+  else{
+   const saved=JSON.parse(sessionStorage.getItem(key)||'null');
+   if(saved?.ad===ad&&/^V\d{2}$/.test(saved.creative))creative=saved.creative;
+   else sessionStorage.removeItem(key);
+  }
+ }catch(e){}
+ return ()=>creative?'САБАК '+creative:'САБАК';
+})();
 function updateWhatsApp(){const msg=tr('Здравствуйте! Хочу записаться на первичную консультацию в NEO LIFE.')+'\n'+window.NEO_ATTRIBUTION_MARKER();document.querySelectorAll('.whatsapp-link').forEach(a=>a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`)}updateWhatsApp();document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest?e.target.closest('.whatsapp-link'):null;if(a)window.dispatchEvent(new Event('neo:lead'));}catch(err){}},true);
 const fixed=document.getElementById('fixed');function sticky(){const show=document.getElementById('lesson').getBoundingClientRect().bottom<80&&document.getElementById('consult').getBoundingClientRect().top>window.innerHeight*.52;fixed.classList.toggle('visible',show);fixed.setAttribute('aria-hidden',String(!show));fixed.querySelectorAll('a').forEach(a=>a.tabIndex=show?0:-1)}window.addEventListener('scroll',sticky,{passive:true});window.addEventListener('resize',sticky);sticky();
 // Original logo, both portraits and 14 documents are embedded directly in this file.
